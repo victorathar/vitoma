@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VITOMA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Inter:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg:     #0b0b0b;
+            --border: rgba(255,255,255,.07);
+            --text:   #e8e0d4;
+            --dim:    rgba(232,224,212,.42);
+            --rose:   #c47589;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-weight: 300;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ── NAV ── */
+        .nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 200;
+            padding: 1.4rem 6vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background .4s, border-color .4s;
+            border-bottom: 1px solid transparent;
+        }
+        .nav.stuck {
+            background: rgba(11,11,11,.88);
+            backdrop-filter: blur(14px);
+            border-bottom-color: var(--border);
+        }
+        .nav-logo { font-family:'Space Mono',monospace; font-size:.68rem; letter-spacing:5px; color:var(--dim); }
+        .nav-right { font-family:'Space Mono',monospace; font-size:.62rem; letter-spacing:2px; color:var(--dim); }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: 100svh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 0 6vw 6rem;
+            position: relative;
+        }
+        .hero-eyebrow { font-family:'Space Mono',monospace; font-size:.62rem; letter-spacing:4px; color:var(--rose); text-transform:uppercase; margin-bottom:1.6rem; }
+        .hero-name { display:flex; align-items:baseline; gap:.6rem; flex-wrap:wrap; line-height:1; margin-bottom:.2rem; }
+        .hero-v { font-family:'Cormorant Garamond',serif; font-size:clamp(5rem,15vw,12rem); font-weight:600; letter-spacing:-4px; color:var(--text); line-height:.88; }
+        .hero-sep { font-family:'Space Mono',monospace; font-size:clamp(1.2rem,3vw,2.5rem); color:var(--dim); letter-spacing:0; align-self:center; }
+        .hero-p { font-family:'Cormorant Garamond',serif; font-size:clamp(5rem,15vw,12rem); font-weight:300; letter-spacing:-4px; color:var(--text); line-height:.88; }
+        .hero-rule { width:100%; height:1px; background:var(--border); margin:2.5rem 0; }
+        .hero-bottom { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:2rem; }
+        .hero-meta { display:flex; flex-direction:column; gap:.5rem; }
+        .hero-meta-item { font-family:'Space Mono',monospace; font-size:.62rem; letter-spacing:2px; color:var(--dim); }
+        .hero-days { text-align:right; }
+        .hero-days-n { font-family:'Cormorant Garamond',serif; font-size:clamp(3.5rem,9vw,7rem); font-weight:600; color:var(--rose); line-height:1; }
+        .hero-days-l { font-family:'Space Mono',monospace; font-size:.58rem; letter-spacing:2.5px; color:var(--dim); text-transform:uppercase; margin-top:.3rem; }
+        .hero-scroll {
+            position:absolute; bottom:2.5rem; right:6vw;
+            writing-mode:vertical-rl; font-family:'Space Mono',monospace;
+            font-size:.55rem; letter-spacing:3px; color:var(--dim);
+            display:flex; align-items:center; gap:.8rem;
+        }
+        .hero-scroll::after { content:''; display:block; width:1px; height:50px; background:var(--border); }
+
+        /* ── SECTION BASE ── */
+        .section { padding: 8rem 6vw; border-top: 1px solid var(--border); }
+        .label {
+            font-family:'Space Mono',monospace; font-size:.6rem; letter-spacing:4px;
+            color:var(--rose); text-transform:uppercase;
+            display:flex; align-items:center; gap:1rem; margin-bottom:1.2rem;
+        }
+        .label::before { content:''; display:block; width:28px; height:1px; background:var(--rose); opacity:.5; }
+        .heading { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,4.5vw,3.5rem); font-weight:300; line-height:1.15; margin-bottom:3rem; }
+        .heading em { font-style:italic; color:var(--rose); }
+
+        /* ── SPOTIFY EMBED ── */
+        .spotify-wrap { max-width:660px; }
+        .spotify-wrap iframe { border-radius:6px; }
+        .spotify-note { margin-top:1rem; font-size:.85rem; color:var(--dim); font-style:italic; }
+
+        /* ── SPOTIFY ALL TRACKS ── */
+        .sp-all { margin-top:2rem; max-width:660px; }
+        .sp-top {
+            display:flex; align-items:center; justify-content:space-between;
+            padding:.85rem 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+        }
+        .sp-count { font-family:'Space Mono',monospace; font-size:.6rem; letter-spacing:2px; color:var(--dim); text-transform:uppercase; }
+        .sp-btn {
+            background:none; border:1px solid var(--border); color:var(--dim);
+            padding:.45rem .9rem; font-family:'Space Mono',monospace; font-size:.58rem;
+            letter-spacing:2px; text-transform:uppercase; cursor:pointer; border-radius:2px;
+            transition:all .2s;
+        }
+        .sp-btn:hover { border-color:var(--rose); color:var(--rose); }
+        .sp-panel { display:none; }
+        .sp-search {
+            width:100%; background:none; border:none; border-bottom:1px solid var(--border);
+            color:var(--text); padding:.9rem 0; font-family:'Space Mono',monospace;
+            font-size:.68rem; letter-spacing:1px; outline:none; transition:border-color .2s;
+            margin-top:.5rem; margin-bottom:.25rem;
+        }
+        .sp-search:focus { border-color:var(--rose); }
+        .sp-search::placeholder { color:var(--dim); }
+        .sp-list { max-height:520px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--rose) transparent; }
+        .sp-list::-webkit-scrollbar { width:2px; }
+        .sp-list::-webkit-scrollbar-thumb { background:var(--rose); }
+        .sp-track { display:flex; align-items:center; gap:1rem; padding:.62rem 0; border-bottom:1px solid var(--border); }
+        .sp-track:last-child { border-bottom:none; }
+        .sp-n { font-family:'Space Mono',monospace; font-size:.5rem; color:var(--dim); min-width:28px; }
+        .sp-info { flex:1; min-width:0; }
+        .sp-name { display:block; font-size:.84rem; color:var(--text); font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .sp-artist { display:block; font-size:.68rem; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:.1rem; }
+        .sp-hint { font-family:'Space Mono',monospace; font-size:.57rem; letter-spacing:1px; color:var(--dim); margin-top:.8rem; line-height:1.9; }
+
+        /* ── GALLERY ── */
+        .gallery-grid { columns:2; column-gap:10px; }
+        .g-item { break-inside:avoid; margin-bottom:10px; position:relative; overflow:hidden; cursor:zoom-in; }
+        .g-item img { width:100%; display:block; transition:transform .65s ease; }
+        .g-item:hover img { transform:scale(1.04); }
+        .g-cap {
+            position:absolute; inset:0;
+            background:linear-gradient(transparent 35%,rgba(0,0,0,.82));
+            display:flex; align-items:flex-end; padding:1.1rem;
+            opacity:0; transition:opacity .3s;
+        }
+        .g-cap p { font-size:.78rem; color:rgba(232,224,212,.88); font-style:italic; line-height:1.45; }
+        .g-item:hover .g-cap { opacity:1; }
+
+        /* ── CALENDAR ── */
+        .cal-wrap { max-width: 440px; }
+        .cal-nav-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem; }
+        .cal-title { font-family:'Space Mono',monospace; font-size:.72rem; letter-spacing:3px; color:var(--text); text-transform:uppercase; }
+        .cal-arrow {
+            background:none; border:1px solid var(--border); color:var(--dim);
+            width:32px; height:32px; border-radius:50%; cursor:pointer;
+            font-size:.8rem; transition:all .2s;
+            display:flex; align-items:center; justify-content:center;
+            font-family:'Space Mono',monospace;
+        }
+        .cal-arrow:hover { border-color:var(--rose); color:var(--rose); }
+        .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+        .cal-wd { font-family:'Space Mono',monospace; font-size:.48rem; color:var(--dim); text-align:center; padding:.45rem 0; letter-spacing:1px; text-transform:uppercase; }
+        .cal-d {
+            font-family:'Space Mono',monospace; font-size:.7rem; color:transparent;
+            text-align:center; aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+            border-radius:50%; border:1px solid transparent; transition:all .15s;
+        }
+        .cal-d.in { color:var(--dim); }
+        .cal-d.is-today { background:var(--rose); color:#fff; font-weight:700; border-color:transparent; }
+        .cal-d.is-anniv { color:var(--rose); border-color:var(--rose); }
+        .cal-d.is-start { color:rgba(196,117,137,.55); border-color:rgba(196,117,137,.3); border-style:dashed; }
+        .cal-legend { margin-top:1.8rem; display:flex; flex-direction:column; gap:.55rem; }
+        .cal-leg-row { display:flex; align-items:center; gap:.75rem; font-family:'Space Mono',monospace; font-size:.55rem; letter-spacing:1px; color:var(--dim); }
+        .cal-dot { width:14px; height:14px; border-radius:50%; flex-shrink:0; }
+        .l-today { background:var(--rose); }
+        .l-anniv { border:1px solid var(--rose); }
+        .l-start { border:1px dashed rgba(196,117,137,.35); }
+
+        /* ── COUNTDOWN ── */
+        .cd-row { display:flex; align-items:baseline; flex-wrap:wrap; }
+        .cd-block { display:flex; flex-direction:column; align-items:center; padding-right:1.5rem; }
+        .cd-num { font-family:'Space Mono',monospace; font-size:clamp(3rem,9vw,7rem); font-weight:700; color:var(--text); line-height:1; font-variant-numeric:tabular-nums; }
+        .cd-lbl { font-family:'Space Mono',monospace; font-size:.52rem; letter-spacing:2px; color:var(--dim); text-transform:uppercase; margin-top:.4rem; }
+        .cd-sep { font-family:'Space Mono',monospace; font-size:clamp(2rem,6vw,5rem); color:var(--border); line-height:1; align-self:flex-start; padding-right:1.5rem; margin-top:.1em; }
+        .cd-note { margin-top:2.5rem; font-size:.95rem; color:var(--dim); font-style:italic; }
+        .cd-note strong { color:var(--text); font-style:normal; }
+
+        /* ── LETTER ── */
+        .letter-body { max-width:580px; }
+        .letter-body p { font-family:'Cormorant Garamond',serif; font-size:clamp(1.15rem,2.2vw,1.45rem); font-weight:300; line-height:1.9; color:var(--text); }
+        .letter-body p + p { margin-top:1.4rem; }
+        .letter-sig { margin-top:2.8rem; font-family:'Cormorant Garamond',serif; font-size:1.25rem; font-style:italic; color:var(--rose); }
+
+        /* ── FOOTER ── */
+        footer { border-top:1px solid var(--border); padding:2.2rem 6vw; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+        .f-logo { font-family:'Space Mono',monospace; font-size:.6rem; letter-spacing:6px; color:var(--dim); }
+        .f-date { font-family:'Space Mono',monospace; font-size:.6rem; letter-spacing:2px; color:var(--dim); }
+
+        /* ── LIGHTBOX ── */
+        .lightbox { position:fixed; inset:0; background:rgba(0,0,0,.97); z-index:1000; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .25s; }
+        .lightbox.open { opacity:1; pointer-events:all; }
+        .lightbox img { max-width:92vw; max-height:92vh; object-fit:contain; }
+        .lb-close { position:absolute; top:1.5rem; right:2rem; background:none; border:none; font-family:'Space Mono',monospace; font-size:1rem; color:var(--dim); cursor:pointer; transition:color .2s; letter-spacing:1px; }
+        .lb-close:hover { color:var(--text); }
+
+        /* ── REVEAL ── */
+        .reveal { opacity:0; transform:translateY(22px); transition:opacity .85s ease, transform .85s ease; }
+        .reveal.in { opacity:1; transform:translateY(0); }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 600px) {
+            .section { padding:5rem 5vw; }
+            .hero { padding:0 5vw 5rem; }
+            .hero-days { text-align:left; }
+            .hero-scroll { display:none; }
+            .gallery-grid { columns:1; }
+            .cd-block { padding-right:1rem; }
+            .cd-sep { padding-right:1rem; }
+            footer { flex-direction:column; align-items:flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+    <button class="lb-close" id="lbClose">ESC ✕</button>
+    <img id="lbImg" src="" alt="">
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+    <span class="nav-logo">VITOMA</span>
+    <span class="nav-right" id="navDate"></span>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+    <div class="hero-eyebrow">12.06.2026 · DIA DOS NAMORADOS</div>
+    <h1 class="hero-name">
+        <span class="hero-v">Eu</span>
+        <span class="hero-sep">&</span>
+        <span class="hero-p">MEU AMOR</span>
+    </h1>
+    <div class="hero-rule"></div>
+    <div class="hero-bottom">
+        <div class="hero-meta">
+            <span class="hero-meta-item">DESDE 11.07.2025</span>
+        </div>
+        <div class="hero-days">
+            <div class="hero-days-n" id="daysCount">—</div>
+            <div class="hero-days-l">Dias juntos</div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ SPOTIFY ══ -->
+<section class="section reveal">
+    <div class="label">Musicas nois</div>
+    <h2 class="heading">VITOMA</h2>
+    <div class="spotify-wrap">
+        <iframe
+            src="https://open.spotify.com/embed/playlist/59Sbv0WA9wbRLyIjF461Is?utm_source=generator&theme=0"
+            width="100%" height="380" frameborder="0" allowfullscreen=""
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy">
+        </iframe>
+
+        <!-- TODAS AS MÚSICAS -->
+        <div class="sp-all">
+            <div class="sp-top">
+                <span class="sp-count" id="spCount">— músicas na playlist</span>
+                <button class="sp-btn" id="spBtn">Ver todas →</button>
+            </div>
+            <div class="sp-panel" id="spPanel">
+                <input class="sp-search" id="spSearch" type="search" autocomplete="off" placeholder="Buscar música ou artista...">
+                <div class="sp-list" id="spList"></div>
+            </div>
+            <p class="sp-hint" id="spHint"></p>
+        </div>
+    </div>
+</section>
+
+<!-- ══ GALERIA ══ -->
+<section class="section reveal">
+    <div class="label">Fotos noisinhos</div>
+    <div class="gallery-grid">
+        <div class="g-item"><img src="assets/vitoma-2.jpeg" alt=""></div>
+        <div class="g-item"><img src="assets/vitoma-1.jpeg" alt=""></div>
+        <div class="g-item"><img src="assets/vitoma-8.jpeg" alt=""></div>
+        <div class="g-item"><img src="assets/vitoma-3.jpeg" alt=""></div>
+        <div class="g-item"><img src="assets/vitoma-5.jpeg" alt=""></div>
+        <div class="g-item"><img src="assets/vitoma-4.jpeg" alt=""></div>
+        <div class="g-item"><img src="assets/vitoma-7.jpeg" alt=""></div>
+        <div class="g-item"><img src="assets/vitoma-9.jpeg" alt=""></div>
+        <div class="g-item"><img src="assets/vitoma-6.jpeg" alt=""></div>
+    </div>
+</section>
+
+<!-- ══ AGENDA ══ -->
+<section class="section reveal">
+    <div class="label">Agenda</div>
+    <h2 class="heading">Nossas <em>datas</em></h2>
+    <div class="cal-wrap">
+        <div class="cal-nav-row">
+            <button class="cal-arrow" id="calPrev">←</button>
+            <span class="cal-title" id="calTitle"></span>
+            <button class="cal-arrow" id="calNext">→</button>
+        </div>
+        <div class="cal-grid" id="calGrid">
+            <div class="cal-wd">Seg</div>
+            <div class="cal-wd">Ter</div>
+            <div class="cal-wd">Qua</div>
+            <div class="cal-wd">Qui</div>
+            <div class="cal-wd">Sex</div>
+            <div class="cal-wd">Sáb</div>
+            <div class="cal-wd">Dom</div>
+        </div>
+        <div class="cal-legend">
+            <div class="cal-leg-row"><span class="cal-dot l-today"></span><span id="legToday"></span></div>
+            <div class="cal-leg-row"><span class="cal-dot l-anniv"></span>1 Ano nois · 11 de Julho de 2026</div>
+            <div class="cal-leg-row"><span class="cal-dot l-start"></span>Início do namoro (nois)· 11 de Julho de 2025</div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ COUNTDOWN ══ -->
+<section class="section reveal">
+    <div class="label">Contagem</div>
+    <h2 class="heading">Faltam para <em>1 ano</em></h2>
+    <div class="cd-row">
+        <div class="cd-block"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">Dias</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-block"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">Horas</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-block"><div class="cd-num" id="cdMinutes">00</div><div class="cd-lbl">Min</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-block"><div class="cd-num" id="cdSeconds">00</div><div class="cd-lbl">Seg</div></div>
+    </div>
+    <p class="cd-note">Em <strong>11 de Julho de 2026</strong>, um ano juntos pra sempre</p>
+</section>
+
+<!-- ══ CARTA ══ -->
+<section class="section reveal">
+    <div class="label">Para</div>
+    <h2 class="heading"><em>Paloma</em></h2>
+    <div class="letter-body">
+        <p>TE AMO</p>
+        <p>TE AMOOO</p>
+        <p>TE AMO TE AMO TE AMO</p>
+        <p>TE AMOOOOOO</p>
+        <p>TE AMO MUITO</p>
+        <p>TE AMO TE AMO TE AMO TE AMO TE AMO</p>
+        <p>TE AMOOOOOOOOO</p>
+        <p class="letter-sig">— Victor</p>
+    </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+    <span class="f-logo">VITOMA</span>
+    <span class="f-date">12.06.2026 · DIA DOS NAMORADOS</span>
+</footer>
+
+<script>
+/* ── GRAIN ── */
+(function () {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const cx = c.getContext('2d');
+    const div = document.createElement('div');
+    Object.assign(div.style, {
+        position:'fixed', inset:'0', zIndex:'9998',
+        pointerEvents:'none', opacity:'0.045',
+        backgroundRepeat:'repeat', backgroundSize:'256px'
+    });
+    document.body.appendChild(div);
+    let last = 0;
+    (function grain(ts) {
+        if (ts - last > 90) {
+            const id = cx.createImageData(256, 256);
+            for (let i = 0; i < id.data.length; i += 4) {
+                const v = (Math.random() * 255) | 0;
+                id.data[i] = id.data[i+1] = id.data[i+2] = v;
+                id.data[i+3] = 255;
+            }
+            cx.putImageData(id, 0, 0);
+            div.style.backgroundImage = `url(${c.toDataURL()})`;
+            last = ts;
+        }
+        requestAnimationFrame(grain);
+    })(0);
+})();
+
+/* ── CONSTANTS ── */
+const START = new Date('2025-07-11T00:00:00');
+const ANNIV = new Date('2026-07-11T00:00:00');
+const MONTHS_PT = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+/* ── NAV DATE & STUCK ── */
+(function () {
+    const t = new Date();
+    document.getElementById('navDate').textContent =
+        `${String(t.getDate()).padStart(2,'0')}.${String(t.getMonth()+1).padStart(2,'0')}.${t.getFullYear()}`;
+})();
+window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('stuck', window.scrollY > 50);
+}, { passive: true });
+
+/* ── TICK: days counter + countdown (updates every second) ── */
+function tick() {
+    const now  = new Date();
+    const diff = ANNIV - now;
+
+    // Days together (updates at midnight automatically)
+    document.getElementById('daysCount').textContent =
+        Math.floor((now - START) / 864e5);
+
+    // Countdown
+    if (diff <= 0) {
+        ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach(id =>
+            document.getElementById(id).textContent = '00');
+        return;
+    }
+    document.getElementById('cdDays').textContent    = String(Math.floor(diff / 864e5)).padStart(2,'0');
+    document.getElementById('cdHours').textContent   = String(Math.floor(diff % 864e5 / 36e5)).padStart(2,'0');
+    document.getElementById('cdMinutes').textContent = String(Math.floor(diff % 36e5  / 6e4)).padStart(2,'0');
+    document.getElementById('cdSeconds').textContent = String(Math.floor(diff % 6e4   / 1e3)).padStart(2,'0');
+}
+tick();
+setInterval(tick, 1000);
+
+/* ── CALENDAR ── */
+const SPECIAL = { '2026-07-11': 'is-anniv', '2025-07-11': 'is-start' };
+let calY = new Date().getFullYear();
+let calM = new Date().getMonth();
+
+function p2(n) { return String(n).padStart(2, '0'); }
+
+function todayKey() {
+    const t = new Date();
+    return `${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}`;
+}
+
+function buildCal() {
+    document.getElementById('calTitle').textContent =
+        `${MONTHS_PT[calM].toUpperCase()} ${calY}`;
+
+    const grid = document.getElementById('calGrid');
+    // Remove day cells (keep the 7 weekday headers)
+    while (grid.children.length > 7) grid.removeChild(grid.lastChild);
+
+    const offset = (new Date(calY, calM, 1).getDay() + 6) % 7; // Mon=0
+    const total  = new Date(calY, calM + 1, 0).getDate();
+    const today  = todayKey();
+
+    for (let i = 0; i < offset; i++) {
+        const el = document.createElement('div');
+        el.className = 'cal-d';
+        grid.appendChild(el);
+    }
+    for (let d = 1; d <= total; d++) {
+        const key = `${calY}-${p2(calM+1)}-${p2(d)}`;
+        const el  = document.createElement('div');
+        el.className = 'cal-d in';
+        el.textContent = d;
+        if (key === today)           el.classList.add('is-today');
+        else if (SPECIAL[key])       el.classList.add(SPECIAL[key]);
+        grid.appendChild(el);
+    }
+
+    // Update today legend
+    const t = new Date();
+    document.getElementById('legToday').textContent =
+        `Hoje · ${t.getDate()} de ${MONTHS_PT[t.getMonth()]} de ${t.getFullYear()}`;
+}
+
+document.getElementById('calPrev').addEventListener('click', () => {
+    if (--calM < 0) { calM = 11; calY--; }
+    buildCal();
+});
+document.getElementById('calNext').addEventListener('click', () => {
+    if (++calM > 11) { calM = 0; calY++; }
+    buildCal();
+});
+buildCal();
+
+/* ── LIGHTBOX ── */
+document.querySelectorAll('.g-item').forEach(item =>
+    item.addEventListener('click', () => {
+        document.getElementById('lbImg').src = item.querySelector('img').src;
+        document.getElementById('lightbox').classList.add('open');
+    })
+);
+function closeLb() { document.getElementById('lightbox').classList.remove('open'); }
+document.getElementById('lbClose').addEventListener('click', closeLb);
+document.getElementById('lightbox').addEventListener('click', e => { if (e.target === e.currentTarget) closeLb(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+
+/* ── REVEAL ON SCROLL ── */
+document.querySelectorAll('.reveal').forEach(el => {
+    new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); } });
+    }, { threshold: 0.08 }).observe(el);
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   SPOTIFY — TODAS AS MÚSICAS (PKCE)
+   ─────────────────────────────────
+   Para mostrar todas as músicas:
+
+   1. Acesse developer.spotify.com e faça login
+   2. Clique em "Create App" (é grátis)
+   3. Preencha qualquer nome e, em "Redirect URIs", adicione:
+        • http://127.0.0.1:5500/index.html  (Live Server do VS Code)
+        • ou a URL onde o site ficará hospedado
+   4. Copie o "Client ID" e cole abaixo em SP_ID
+   5. Abra o site via Live Server (não pelo arquivo diretamente)
+   ═══════════════════════════════════════════════════════════════ */
+const SP_ID = ''; // ← Cole seu Client ID aqui
+const SP_PL = '59Sbv0WA9wbRLyIjF461Is';
+
+function spUri() {
+    const { protocol, host, pathname } = location;
+    return `${protocol}//${host}${pathname}`;
+}
+function spRand(n) {
+    const ab = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    return Array.from(crypto.getRandomValues(new Uint8Array(n))).map(b => ab[b % 62]).join('');
+}
+async function spChallenge(v) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
+    return btoa(String.fromCharCode(...new Uint8Array(buf)))
+        .replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+}
+
+async function spLogin() {
+    if (!SP_ID) {
+        document.getElementById('spHint').textContent =
+            'Configure o SP_ID no HTML (veja as instruções nos comentários do código).';
+        return;
+    }
+    if (location.protocol === 'file:') {
+        document.getElementById('spHint').textContent =
+            'Abra o site via Live Server (VS Code) ou hospede online — o arquivo local não suporta login Spotify.';
+        return;
+    }
+    const v = spRand(128), c = await spChallenge(v);
+    sessionStorage.setItem('sp_v', v);
+    location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({
+        client_id: SP_ID, response_type: 'code',
+        redirect_uri: spUri(), code_challenge_method: 'S256',
+        code_challenge: c, scope: 'user-read-email'
+    });
+}
+
+async function spToken(code) {
+    const r = await fetch('https://accounts.spotify.com/api/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+            client_id: SP_ID, grant_type: 'authorization_code',
+            code, redirect_uri: spUri(),
+            code_verifier: sessionStorage.getItem('sp_v')
+        })
+    });
+    const d = await r.json();
+    if (d.access_token) {
+        localStorage.setItem('sp_tok', d.access_token);
+        localStorage.setItem('sp_exp', Date.now() + d.expires_in * 1000);
+    }
+    return d.access_token;
+}
+
+async function spFetch(tok) {
+    let all = [], url = `https://api.spotify.com/v1/playlists/${SP_PL}/tracks?limit=50`;
+    while (url) {
+        const r = await fetch(url, { headers: { Authorization: `Bearer ${tok}` } });
+        const d = await r.json();
+        if (d.error || !d.items) break;
+        all = all.concat(d.items.filter(i => i && i.track));
+        url = d.next;
+    }
+    return all;
+}
+
+function spRender(tracks) {
+    const panel = document.getElementById('spPanel');
+    const list  = document.getElementById('spList');
+    document.getElementById('spCount').textContent = `${tracks.length} músicas na playlist`;
+    document.getElementById('spBtn').style.display = 'none';
+
+    function draw(items) {
+        list.innerHTML = '';
+        items.forEach((item, i) => {
+            const t  = item.track;
+            const el = document.createElement('div');
+            el.className = 'sp-track';
+            el.innerHTML =
+                `<span class="sp-n">${String(i+1).padStart(3,'0')}</span>
+                 <div class="sp-info">
+                   <span class="sp-name">${t.name}</span>
+                   <span class="sp-artist">${t.artists.map(a => a.name).join(', ')}</span>
+                 </div>`;
+            list.appendChild(el);
+        });
+    }
+
+    draw(tracks);
+    panel.style.display = 'block';
+
+    document.getElementById('spSearch').addEventListener('input', function () {
+        const q = this.value.toLowerCase();
+        draw(q ? tracks.filter(i =>
+            i.track.name.toLowerCase().includes(q) ||
+            i.track.artists.some(a => a.name.toLowerCase().includes(q))
+        ) : tracks);
+    });
+}
+
+(async function spInit() {
+    // Handle OAuth callback
+    const p = new URLSearchParams(location.search);
+    const code = p.get('code');
+    if (code && SP_ID) {
+        history.replaceState({}, '', location.pathname);
+        document.getElementById('spBtn').textContent = 'Carregando...';
+        const tok = await spToken(code);
+        if (tok) spRender(await spFetch(tok));
+        return;
+    }
+    // Check cached token
+    const tok = localStorage.getItem('sp_tok');
+    const exp = parseInt(localStorage.getItem('sp_exp') || '0');
+    if (tok && Date.now() < exp) {
+        document.getElementById('spBtn').textContent = 'Carregando...';
+        spRender(await spFetch(tok));
+        return;
+    }
+    // Show placeholder count if ID is set
+    if (SP_ID) {
+        document.getElementById('spCount').textContent = 'Clique para carregar todas as músicas';
+    } else {
+        document.getElementById('spCount').textContent = '— músicas na playlist';
+    }
+})();
+
+document.getElementById('spBtn').addEventListener('click', spLogin);
+</script>
+</body>
+</html>
